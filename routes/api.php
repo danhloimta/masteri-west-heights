@@ -5,6 +5,13 @@ use App\Http\Controllers\Api\NewsCategoryController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\GalleryController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\PortalController;
+use App\Http\Controllers\Api\FeedbackController;
+use App\Http\Controllers\Api\AnnouncementController;
+use App\Http\Controllers\Api\FacilityController;
+use App\Http\Controllers\Api\EmergencyContactController;
+use App\Http\Controllers\Api\HandbookController;
+use App\Http\Controllers\Api\SettingController;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -63,6 +70,8 @@ Route::prefix('v1')->group(function () {
     Route::get('/galleries/{gallery}', [GalleryController::class, 'show']);
 
     Route::get('/categories', [NewsCategoryController::class, 'index']);
+    Route::get('/portal', [PortalController::class, 'index']);
+    Route::post('/feedback', [FeedbackController::class, 'store']);
 
     // Protected routes
     Route::middleware('auth:sanctum')->group(function () {
@@ -79,5 +88,14 @@ Route::prefix('v1')->group(function () {
         Route::delete('/galleries/images/{image}', [GalleryController::class, 'deleteImage']);
 
         Route::apiResource('categories', NewsCategoryController::class);
+        Route::apiResource('announcements', AnnouncementController::class);
+        Route::apiResource('facilities', FacilityController::class);
+        Route::apiResource('emergency-contacts', EmergencyContactController::class);
+        Route::apiResource('handbooks', HandbookController::class);
+        Route::apiResource('feedback', FeedbackController::class)->except(['store']);
+
+        Route::get('/settings', [SettingController::class, 'index']);
+        Route::put('/settings', [SettingController::class, 'update']);
+        Route::post('/settings/change-password', [SettingController::class, 'changePassword']);
     });
 });

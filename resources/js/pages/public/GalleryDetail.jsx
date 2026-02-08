@@ -124,7 +124,7 @@ const GalleryDetail = () => {
 
                                 <div className="mt-8 text-center text-white space-y-2">
                                     <h4 className="font-bold text-lg">{selectedImage.caption || gallery.title}</h4>
-                                    <p className="text-white/40 text-sm">Skyline Residences Moments — {gallery.title}</p>
+                                    <p className="text-white/40 text-sm">Masteri West Heights Residences Moments — {gallery.title}</p>
                                     <a
                                         href={selectedImage.image_path}
                                         download

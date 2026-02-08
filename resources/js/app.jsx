@@ -3,6 +3,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { SettingsProvider } from './context/SettingsContext';
 
 // Pages
 import Home from './components/Home';
@@ -14,6 +15,11 @@ import EventList from './pages/admin/events/EventList';
 import CreateEvent from './pages/admin/events/CreateEvent';
 import GalleryList from './pages/admin/gallery/GalleryList';
 import CreateGallery from './pages/admin/gallery/CreateGallery';
+import AnnouncementList from './pages/admin/portal/AnnouncementList';
+import FacilityList from './pages/admin/portal/FacilityList';
+import HandbookList from './pages/admin/portal/HandbookList';
+import FeedbackList from './pages/admin/portal/FeedbackList';
+import Settings from './pages/admin/Settings';
 
 // Public Pages
 import PublicNewsList from './pages/public/NewsList';
@@ -44,101 +50,143 @@ const App = () => {
     return (
         <BrowserRouter>
             <AuthProvider>
-                <Routes>
-                    {/* Public Routes */}
-                    <Route path="/" element={<Home />} />
-                    <Route path="/news" element={<PublicNewsList />} />
-                    <Route path="/news/:slug" element={<PublicNewsDetail />} />
-                    <Route path="/events" element={<PublicEventList />} />
-                    <Route path="/events/:slug" element={<PublicEventDetail />} />
-                    <Route path="/gallery" element={<PublicGalleryList />} />
-                    <Route path="/gallery/:id" element={<PublicGalleryDetail />} />
-                    <Route path="/login" element={<Login />} />
+                <SettingsProvider>
+                    <Routes>
+                        {/* Public Routes */}
+                        <Route path="/" element={<Home />} />
+                        <Route path="/news" element={<PublicNewsList />} />
+                        <Route path="/news/:slug" element={<PublicNewsDetail />} />
+                        <Route path="/events" element={<PublicEventList />} />
+                        <Route path="/events/:slug" element={<PublicEventDetail />} />
+                        <Route path="/gallery" element={<PublicGalleryList />} />
+                        <Route path="/gallery/:id" element={<PublicGalleryDetail />} />
+                        <Route path="/login" element={<Login />} />
 
-                    {/* Admin Routes */}
-                    <Route path="/admin" element={
-                        <ProtectedRoute>
-                            <AdminLayout>
-                                <Dashboard />
-                            </AdminLayout>
-                        </ProtectedRoute>
-                    } />
+                        {/* Admin Routes */}
+                        <Route path="/admin" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <Dashboard />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/admin/news" element={
-                        <ProtectedRoute>
-                            <AdminLayout>
-                                <NewsList />
-                            </AdminLayout>
-                        </ProtectedRoute>
-                    } />
+                        <Route path="/admin/news" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <NewsList />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/admin/news/create" element={
-                        <ProtectedRoute>
-                            <AdminLayout>
-                                <CreateNews />
-                            </AdminLayout>
-                        </ProtectedRoute>
-                    } />
+                        <Route path="/admin/news/create" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <CreateNews />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/admin/news/:id/edit" element={
-                        <ProtectedRoute>
-                            <AdminLayout>
-                                <CreateNews />
-                            </AdminLayout>
-                        </ProtectedRoute>
-                    } />
+                        <Route path="/admin/news/:id/edit" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <CreateNews />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/admin/events" element={
-                        <ProtectedRoute>
-                            <AdminLayout>
-                                <EventList />
-                            </AdminLayout>
-                        </ProtectedRoute>
-                    } />
+                        <Route path="/admin/events" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <EventList />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/admin/events/create" element={
-                        <ProtectedRoute>
-                            <AdminLayout>
-                                <CreateEvent />
-                            </AdminLayout>
-                        </ProtectedRoute>
-                    } />
+                        <Route path="/admin/events/create" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <CreateEvent />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/admin/events/:id/edit" element={
-                        <ProtectedRoute>
-                            <AdminLayout>
-                                <CreateEvent />
-                            </AdminLayout>
-                        </ProtectedRoute>
-                    } />
+                        <Route path="/admin/events/:id/edit" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <CreateEvent />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/admin/gallery" element={
-                        <ProtectedRoute>
-                            <AdminLayout>
-                                <GalleryList />
-                            </AdminLayout>
-                        </ProtectedRoute>
-                    } />
+                        <Route path="/admin/gallery" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <GalleryList />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/admin/gallery/create" element={
-                        <ProtectedRoute>
-                            <AdminLayout>
-                                <CreateGallery />
-                            </AdminLayout>
-                        </ProtectedRoute>
-                    } />
+                        <Route path="/admin/gallery/create" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <CreateGallery />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
 
-                    <Route path="/admin/gallery/:id/edit" element={
-                        <ProtectedRoute>
-                            <AdminLayout>
-                                <CreateGallery />
-                            </AdminLayout>
-                        </ProtectedRoute>
-                    } />
+                        <Route path="/admin/gallery/:id/edit" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <CreateGallery />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
 
-                    {/* Catch all */}
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
+                        <Route path="/admin/announcements" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <AnnouncementList />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
+
+                        <Route path="/admin/facilities" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <FacilityList />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
+
+                        <Route path="/admin/handbooks" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <HandbookList />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
+
+                        <Route path="/admin/feedback" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <FeedbackList />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
+
+                        <Route path="/admin/settings" element={
+                            <ProtectedRoute>
+                                <AdminLayout>
+                                    <Settings />
+                                </AdminLayout>
+                            </ProtectedRoute>
+                        } />
+
+                        {/* Catch all */}
+                        <Route path="*" element={<Navigate to="/" replace />} />
+                    </Routes>
+                </SettingsProvider>
             </AuthProvider>
         </BrowserRouter>
     );

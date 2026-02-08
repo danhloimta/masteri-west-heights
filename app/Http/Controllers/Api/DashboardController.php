@@ -7,6 +7,8 @@ use App\Models\News;
 use App\Models\Event;
 use App\Models\Gallery;
 use App\Models\User;
+use App\Models\Feedback;
+use App\Models\Announcement;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -16,7 +18,8 @@ class DashboardController extends Controller
         $newsCount = News::count();
         $eventCount = Event::count();
         $galleryCount = Gallery::count();
-        $userCount = User::count();
+        $feedbackCount = Feedback::where('is_read', false)->count();
+        $announcementCount = Announcement::where('is_active', true)->count();
 
         $recentNews = News::with(['category', 'creator'])
             ->latest()
@@ -61,14 +64,14 @@ class DashboardController extends Controller
                     'trend' => Event::upcoming()->count() . ' sắp tới',
                 ],
                 [
-                    'name' => 'Album ảnh',
-                    'value' => number_format($galleryCount),
-                    'trend' => Gallery::whereDate('created_at', '>=', now()->startOfWeek())->count() . ' tuần này',
+                    'name' => 'Phản hồi mới',
+                    'value' => number_format($feedbackCount),
+                    'trend' => 'Cần xử lý',
                 ],
                 [
-                    'name' => 'Người dùng',
-                    'value' => number_format($userCount),
-                    'trend' => 'Hệ thống quản trị',
+                    'name' => 'Thông báo mới',
+                    'value' => number_format($announcementCount),
+                    'trend' => 'Đang hiển thị',
                 ],
             ],
             'recent_activities' => $recentNews->concat($upcomingEvents)->sortByDesc('created_at')->values()->take(5)

@@ -41,7 +41,7 @@ const Login = () => {
                     <div className="h-16 w-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-4">
                         <Building2 className="text-primary h-8 w-8" />
                     </div>
-                    <h1 className="text-3xl font-heading font-bold text-text-brand">Skyline Admin</h1>
+                    <h1 className="text-3xl font-heading font-bold text-text-brand">Masteri West Heights Admin</h1>
                     <p className="text-slate-500">Đăng nhập để quản lý chung cư của bạn</p>
                 </div>
 

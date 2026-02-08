@@ -57,7 +57,7 @@ const NewsList = () => {
                         >
                             Tin Tức & Thông Báo
                         </motion.h1>
-                        <p className="text-slate-500">Cập nhật những thông tin mới nhất từ cộng đồng Skyline Residences</p>
+                        <p className="text-slate-500">Cập nhật những thông tin mới nhất từ cộng đồng Masteri West Heights Residences</p>
                     </div>
 
                     <div className="flex flex-col md:flex-row gap-8 mb-12">

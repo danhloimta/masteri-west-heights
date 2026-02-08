@@ -13,17 +13,23 @@ import {
     User
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useSettings } from '../context/SettingsContext';
 
 const AdminLayout = ({ children }) => {
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const location = useLocation();
     const { user, logout } = useAuth();
+    const { settings } = useSettings();
 
     const navigation = [
         { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
         { name: 'Tin tức', href: '/admin/news', icon: Newspaper },
         { name: 'Sự kiện', href: '/admin/events', icon: Calendar },
         { name: 'Thư viện', href: '/admin/gallery', icon: ImageIcon },
+        { name: 'Thông báo', href: '/admin/announcements', icon: Bell },
+        { name: 'Tiện ích', href: '/admin/facilities', icon: ImageIcon },
+        { name: 'Sổ tay', href: '/admin/handbooks', icon: ImageIcon },
+        { name: 'Phản hồi', href: '/admin/feedback', icon: Bell },
         { name: 'Cài đặt', href: '/admin/settings', icon: Settings },
     ];
 
@@ -32,24 +38,29 @@ const AdminLayout = ({ children }) => {
             {/* Sidebar */}
             <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} bg-slate-900 text-white transition-all duration-300 flex flex-col fixed inset-y-0 z-50`}>
                 <div className="p-6 flex items-center justify-between">
-                    {sidebarOpen && <span className="text-xl font-bold text-primary">Skyline Admin</span>}
-                    <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-1 hover:bg-slate-800 rounded">
+                    {sidebarOpen && (
+                        <span className="text-xl font-bold text-primary truncate pr-2">
+                            {settings?.site_name?.split(' ')[0] || 'Masteri West Heights'} Admin
+                        </span>
+                    )}
+                    <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-1 hover:bg-slate-800 rounded flex-shrink-0">
                         {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
                     </button>
                 </div>
 
-                <nav className="flex-1 px-4 space-y-2 mt-4">
+                <nav className="flex-1 px-4 space-y-2 mt-4 overflow-y-auto custom-scrollbar">
                     {navigation.map((item) => {
                         const active = location.pathname === item.href;
                         return (
                             <Link
                                 key={item.name}
                                 to={item.href}
+                                title={!sidebarOpen ? item.name : ''}
                                 className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${active ? 'bg-primary text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                                     }`}
                             >
                                 <item.icon size={20} />
-                                {sidebarOpen && <span>{item.name}</span>}
+                                {sidebarOpen && <span className="truncate">{item.name}</span>}
                             </Link>
                         );
                     })}
@@ -70,11 +81,11 @@ const AdminLayout = ({ children }) => {
             <main className={`flex-1 ${sidebarOpen ? 'ml-64' : 'ml-20'} transition-all duration-300`}>
                 {/* Header */}
                 <header className="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-8 sticky top-0 z-40">
-                    <h2 className="text-xl font-semibold capitalize">
+                    <h2 className="text-xl font-semibold capitalize truncate pr-4">
                         {navigation.find(n => n.href === location.pathname)?.name || 'Admin'}
                     </h2>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 flex-shrink-0">
                         <button className="p-2 text-slate-400 hover:bg-slate-100 rounded-full relative">
                             <Bell size={20} />
                             <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-cta rounded-full border-2 border-white"></span>
@@ -82,7 +93,7 @@ const AdminLayout = ({ children }) => {
                         <div className="flex items-center gap-3 pl-4 border-l border-slate-200">
                             <div className="text-right hidden sm:block">
                                 <p className="text-sm font-semibold">{user?.name || 'Admin'}</p>
-                                <p className="text-xs text-slate-500">Quản trị viên</p>
+                                <p className="text-xs text-slate-500 font-medium">BQL {settings?.site_name || 'Masteri West Heights'}</p>
                             </div>
                             <div className="h-10 w-10 bg-primary/10 rounded-full flex items-center justify-center text-primary">
                                 <User size={20} />

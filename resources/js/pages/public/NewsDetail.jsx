@@ -109,7 +109,7 @@ const NewsDetail = () => {
                     </div>
 
                     <div className="mt-20 pt-12 border-t border-slate-100 italic text-slate-400 text-sm text-center">
-                        Tin tức được phát hành bởi Ban Quản Lý Skyline Residences
+                        Tin tức được phát hành bởi Ban Quản Lý Masteri West Heights Residences
                     </div>
 
                     {/* Related News */}

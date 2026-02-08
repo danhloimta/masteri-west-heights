@@ -138,7 +138,7 @@ const EventDetail = () => {
                                         </div>
                                         <div>
                                             <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Địa điểm</div>
-                                            <div className="font-bold text-slate-800">{event.location || 'Tại chung cư Skyline'}</div>
+                                            <div className="font-bold text-slate-800">{event.location || 'Tại chung cư Masteri West Heights'}</div>
                                         </div>
                                     </div>
 

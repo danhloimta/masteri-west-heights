@@ -152,7 +152,7 @@ const CreateGallery = () => {
                                 <input
                                     {...register('title')}
                                     className={`input w-full ${errors.title ? 'border-red-500' : ''}`}
-                                    placeholder="Ví dụ: Khoảnh khắc xuân Skyline"
+                                    placeholder="Ví dụ: Khoảnh khắc xuân Masteri West Heights"
                                 />
                                 {errors.title && <p className="text-red-500 text-xs mt-1">{errors.title.message}</p>}
                             </div>

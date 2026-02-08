@@ -52,7 +52,7 @@ const EventList = () => {
                         >
                             Sự Kiện Cộng Đồng
                         </motion.h1>
-                        <p className="text-slate-500 max-w-2xl mx-auto">Cùng tham gia các hoạt động gắn kết cư dân, xây dựng nếp sống văn minh và sẻ chia niềm vui tại Skyline Residences.</p>
+                        <p className="text-slate-500 max-w-2xl mx-auto">Cùng tham gia các hoạt động gắn kết cư dân, xây dựng nếp sống văn minh và sẻ chia niềm vui tại Masteri West Heights Residences.</p>
                     </div>
 
                     <div className="space-y-8">

@@ -37,9 +37,9 @@ const GalleryList = () => {
                             animate={{ opacity: 1, y: 0 }}
                             className="text-4xl md:text-6xl font-bold mb-4"
                         >
-                            Khoảnh Khắc Skyline
+                            Khoảnh Khắc Masteri West Heights
                         </motion.h1>
-                        <p className="text-slate-500 max-w-2xl mx-auto">Lưu giữ những kỷ niệm đẹp và các hoạt động ý nghĩa của cộng đồng cư dân Skyline Residences.</p>
+                        <p className="text-slate-500 max-w-2xl mx-auto">Lưu giữ những kỷ niệm đẹp và các hoạt động ý nghĩa của cộng đồng cư dân Masteri West Heights Residences.</p>
                     </div>
 
                     {loading ? (

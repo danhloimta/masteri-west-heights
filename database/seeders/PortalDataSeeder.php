@@ -42,7 +42,7 @@ class PortalDataSeeder extends Seeder
         $handbooks = [
             ['title' => 'Thủ tục Cư dân', 'description' => 'Đăng ký tạm trú, cấp thẻ cư dân, đăng ký chuyển đồ.', 'icon' => 'FileText'],
             ['title' => 'Biểu phí & Dịch vụ', 'description' => 'Phí quản lý, phí gửi xe, biểu giá điện nước.', 'icon' => 'Building2'],
-            ['title' => 'Nội quy Skyline', 'description' => 'Quy định nuôi thú cưng, thi công nội thất, an ninh.', 'icon' => 'ShieldCheck'],
+            ['title' => 'Nội quy Masteri West Heights', 'description' => 'Quy định nuôi thú cưng, thi công nội thất, an ninh.', 'icon' => 'ShieldCheck'],
             ['title' => 'Liên hệ khẩn cấp', 'description' => 'Danh sách hotline quan trọng cho mọi tình huống.', 'icon' => 'PhoneCall'],
         ];
 
