@@ -1,16 +1,20 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Colors from Design System MASTER.md */
-  --color-primary: #7C3AED;
-  --color-secondary: #A78BFA;
-  --color-cta: #F97316;
-  --color-bg-brand: #FAF5FF;
-  --color-text-brand: #4C1D95;
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-cta: #2563eb;
+  /* blue-600 */
+  --color-bg-brand: var(--bg-brand);
+  --color-text-brand: var(--text-brand);
+  --color-card-bg: var(--card-bg);
+  --color-card-border: var(--card-border);
 
   /* Typography */
   --font-heading: "EB Garamond", serif;
-  --font-body: "Lato", sans-serif;
+  --font-body: "Manrope", sans-serif;
 
   /* Spacing - Prefixed to avoid shadowing Tailwind defaults */
   --spacing-brand-xs: 0.25rem;
@@ -32,6 +36,32 @@ html {
   scroll-behavior: smooth;
 }
 
+:root {
+  --primary: #2563eb;
+  /* blue-600 */
+  --secondary: #06b6d4;
+  /* cyan-500 */
+  --bg-brand: #eff6ff;
+  /* blue-50 */
+  --text-brand: #1e3a8a;
+  /* blue-900 */
+  --card-bg: #FFFFFF;
+  --card-border: #dbeafe;
+  /* blue-100 */
+}
+
+.dark {
+  --primary: #3b82f6;
+  /* blue-500 */
+  --secondary: #22d3ee;
+  /* cyan-400 */
+  --bg-brand: #020617;
+  --text-brand: #F8FAFC;
+  --card-bg: #0F172A;
+  --card-border: #1E293B;
+  color-scheme: dark;
+}
+
 @layer base {
   body {
     @apply bg-bg-brand text-text-brand font-body;
@@ -50,7 +80,8 @@ html {
 /* Custom Utilities based on Component Specs */
 @layer components {
   .btn-primary {
-    @apply bg-cta text-white px-6 py-3 rounded-lg font-semibold transition-all duration-200 cursor-pointer hover:opacity-90 hover:-translate-y-0.5 shadow-brand-md;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    @apply text-white px-6 py-3 rounded-lg font-semibold transition-all duration-200 cursor-pointer hover:opacity-90 hover:-translate-y-0.5 shadow-brand-md border-none;
   }
 
   .btn-secondary {
@@ -58,10 +89,39 @@ html {
   }
 
   .card-brand {
-    @apply bg-white rounded-3xl p-8 shadow-brand-xl border border-slate-100;
+    @apply bg-card-bg rounded-3xl p-8 shadow-brand-xl border border-card-border;
   }
 
   .input {
     @apply w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all bg-slate-50;
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @keyframes float {
+
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+      transform: translateY(-20px) rotate(2deg);
+    }
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-float-delayed {
+    animation: float 8s ease-in-out infinite;
+    animation-delay: 2s;
   }
 }

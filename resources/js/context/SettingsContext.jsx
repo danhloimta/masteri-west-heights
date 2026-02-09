@@ -40,8 +40,21 @@ export const SettingsProvider = ({ children }) => {
         }
     };
 
+    const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
+
+    useEffect(() => {
+        const root = window.document.documentElement;
+        root.classList.remove('light', 'dark');
+        root.classList.add(theme);
+        localStorage.setItem('theme', theme);
+    }, [theme]);
+
+    const toggleTheme = () => {
+        setTheme(prev => prev === 'light' ? 'dark' : 'light');
+    };
+
     return (
-        <SettingsContext.Provider value={{ settings, loading, refreshSettings }}>
+        <SettingsContext.Provider value={{ settings, loading, refreshSettings, theme, toggleTheme }}>
             {children}
         </SettingsContext.Provider>
     );

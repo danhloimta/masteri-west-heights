@@ -4,6 +4,7 @@ import {
     Newspaper,
     Calendar,
     ChevronRight,
+    ChevronLeft,
     Building2,
     PhoneCall,
     AlertTriangle,
@@ -19,7 +20,8 @@ import {
     Search,
     Users,
     Image as ImageIcon,
-    Loader2
+    Loader2,
+    Bell
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -51,23 +53,96 @@ const Home = () => {
     const [submitting, setSubmitting] = useState(false);
     const [feedbackMessage, setFeedbackMessage] = useState(null);
 
+    // Carousel state
+    const [carouselImages, setCarouselImages] = useState([]);
+    const [currentSlide, setCurrentSlide] = useState(0);
+    const [isPaused, setIsPaused] = useState(false);
+
     useEffect(() => {
         fetchData();
     }, []);
+
+    // Carousel navigation functions
+    const nextSlide = () => {
+        setCurrentSlide((prev) => (prev + 1) % carouselImages.length);
+    };
+
+    const prevSlide = () => {
+        setCurrentSlide((prev) => (prev - 1 + carouselImages.length) % carouselImages.length);
+    };
+
+    const goToSlide = (index) => {
+        setCurrentSlide(index);
+    };
+
+    // Auto-play effect
+    useEffect(() => {
+        if (carouselImages.length === 0 || isPaused) return;
+
+        const interval = setInterval(() => {
+            setCurrentSlide((prev) => (prev + 1) % carouselImages.length);
+        }, 4000); // Change slide every 4 seconds
+
+        return () => clearInterval(interval);
+    }, [carouselImages.length, isPaused]);
+
+    // Fisher-Yates shuffle algorithm
+    const shuffleArray = (array) => {
+        const shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+    };
+
+    // Process galleries: get 5 random images per album, flatten, and shuffle
+    const processGalleryImages = (galleries) => {
+        const processedImages = [];
+
+        galleries.forEach((gallery) => {
+            if (!gallery.images || gallery.images.length === 0) return;
+
+            // Get up to 5 random images from this gallery
+            const images = [...gallery.images];
+            const shuffled = shuffleArray(images);
+            const selectedImages = shuffled.slice(0, Math.min(5, images.length));
+
+            // Add each image with album metadata
+            selectedImages.forEach((image) => {
+                processedImages.push({
+                    ...image,
+                    albumTitle: gallery.title,
+                    albumDescription: gallery.description || '',
+                    albumId: gallery.id
+                });
+            });
+        });
+
+        // Shuffle all images together
+        return shuffleArray(processedImages);
+    };
 
     const fetchData = async () => {
         try {
             const [newsRes, eventsRes, galleriesRes, portalRes] = await Promise.all([
                 api.get('/v1/categories', { params: { with_news: 1 } }),
                 api.get('/v1/events', { params: { per_page: 3 } }),
-                api.get('/v1/galleries', { params: { per_page: 3 } }),
+                api.get('/v1/galleries', { params: { per_page: 20 } }),
                 api.get('/v1/portal')
             ]);
 
             const categorizedNews = (newsRes.data.data || []).filter(cat => cat.latest_news);
             setNews(categorizedNews);
             setEvents(eventsRes.data.data || []);
-            setGalleries(galleriesRes.data.data || []);
+
+            const galleriesData = galleriesRes.data.data || [];
+            setGalleries(galleriesData);
+
+            // Process gallery images for carousel
+            const processed = processGalleryImages(galleriesData);
+            setCarouselImages(processed);
+
             setPortalData(portalRes.data);
         } catch (error) {
             console.error('Failed to fetch home data');
@@ -93,138 +168,188 @@ const Home = () => {
 
     return (
         <PublicLayout>
-            {/* COMPACT DASHBOARD HERO */}
-            <section className="relative pt-8 pb-16 overflow-hidden bg-slate-50">
-                {/* Background Decoration */}
-                <div className="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none">
-                    <img src="/images/bg.jpg" alt="" className="w-full h-full object-cover grayscale" />
-                </div>
+            {/* HERO SECTION */}
+            <section
+                className="relative overflow-hidden pt-8 pb-16 md:pt-12 md:pb-32 min-h-[80vh] md:min-h-[90vh] flex flex-col justify-center"
+                style={{
+                    backgroundImage: 'url(/images/1.jpg)',
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                }}
+            >
+                {/* Background Overlay for better text readability */}
+                <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/30 to-white/50 dark:from-slate-900/50 dark:via-slate-900/50 dark:to-slate-900/60 "></div>
 
-                <div className="max-w-7xl mx-auto px-4 relative z-10">
-                    <div className="grid lg:grid-cols-12 gap-8 items-start">
-                        {/* Welcome & Announcements */}
-                        <div className="lg:col-span-8 space-y-8">
+                {/* Background Decorations */}
+                <div className="absolute top-0 left-1/4 w-[300px] h-[300px] md:w-[500px] md:h-[500px] bg-primary/5 rounded-full blur-[80px] md:blur-[120px] -translate-y-1/2 animate-float"></div>
+                <div className="absolute bottom-0 right-1/4 w-[250px] h-[250px] md:w-[400px] md:h-[400px] bg-secondary/10 rounded-full blur-[60px] md:blur-[100px] translate-y-1/2 animate-float-delayed"></div>
+                <div className="absolute top-1/2 left-1/2 w-[400px] h-[400px] md:w-[800px] md:h-[800px] bg-primary/5 rounded-full blur-[100px] md:blur-[150px] -translate-x-1/2 -translate-y-1/2 animate-pulse opacity-50"></div>
+
+                <div className="max-w-7xl mx-auto px-4 relative z-10 w-full">
+                    <div className="grid lg:grid-cols-12 gap-12 items-start">
+                        {/* LEFT: MAIN HERO CONTENT */}
+                        <div className="lg:col-span-6 space-y-6">
                             <motion.div
-                                initial={{ opacity: 0, x: -20 }}
+                                initial={{ opacity: 0, x: -50 }}
                                 animate={{ opacity: 1, x: 0 }}
-                                className="bg-white/90 backdrop-blur-md p-8 md:p-10 rounded-[2.5rem] shadow-brand-xl border border-white/50 relative overflow-hidden"
+                                transition={{ duration: 0.8, ease: "easeOut" }}
                             >
-                                <div className="absolute -right-20 -top-20 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
-
-                                <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-                                    <div className="flex-1">
-                                        <div className="flex items-center gap-3 mb-4">
-                                            <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                                                <Building2 size={24} />
-                                            </div>
-                                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Resident Portal</span>
-                                        </div>
-                                        <h1 className="text-3xl md:text-5xl font-black text-slate-900 mb-3 leading-tight">
-                                            Chào bạn tại <span className="text-primary">{portalData?.settings?.site_name || 'Masteri West Heights'}</span>
-                                        </h1>
-                                        <p className="text-slate-500 font-medium text-lg">Bảng tin điện tử dành riêng cho cư dân tinh hoa</p>
-                                    </div>
+                                <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-primary/10 text-primary rounded-2xl mb-6 md:mb-8 border border-primary/10 backdrop-blur-sm animate-float">
+                                    <Building2 size={16} className="md:w-[18px] md:h-[18px]" />
+                                    <span className="text-[10px] md:text-xs font-black uppercase tracking-widest">Resident Portal</span>
                                 </div>
 
-                                {/* Quick Bulletin Board */}
-                                <div className="relative z-10 space-y-4">
-                                    <h3 className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
-                                        <Megaphone size={14} className="animate-pulse" /> Thông báo mới nhất
-                                    </h3>
-                                    <div className="grid gap-3">
-                                        {loading ? [1, 2].map(i => <Skeleton key={i} className="h-20 rounded-2xl" />) :
-                                            (portalData?.announcements || []).slice(0, 2).map((alert, i) => (
-                                                <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50/50 hover:bg-white transition-all group cursor-pointer border border-transparent hover:border-primary/10 hover:shadow-brand-sm">
-                                                    <div className={`h-12 w-12 rounded-xl flex items-center justify-center flex-shrink-0 ${alert.type === 'Khẩn cấp' ? 'bg-red-100 text-red-600' : 'bg-primary/10 text-primary'
-                                                        }`}>
-                                                        {alert.type === 'Khẩn cấp' ? <AlertTriangle size={20} /> : <Megaphone size={20} />}
-                                                    </div>
-                                                    <div className="flex-1 min-w-0">
-                                                        <h4 className="font-bold text-slate-800 truncate group-hover:text-primary transition-colors">{alert.title}</h4>
-                                                        <p className="text-xs text-slate-400 mt-1 flex items-center gap-1">
-                                                            <Clock size={12} /> {alert.time || 'Vừa cập nhật'}
-                                                        </p>
-                                                    </div>
-                                                    <ChevronRight size={18} className="text-slate-300 group-hover:text-primary transform group-hover:translate-x-1 transition-all" />
-                                                </div>
-                                            ))}
-                                    </div>
-                                    <Link to="/news" className="inline-flex items-center gap-2 text-primary font-bold text-sm mt-4 hover:gap-3 transition-all">
-                                        Xem tất cả bảng tin <ArrowRight size={14} />
-                                    </Link>
-                                </div>
+                                <p className="text-base md:text-xl text-slate-700 dark:text-slate-200 font-semibold mb-6 md:mb-8 max-w-2xl leading-relaxed drop-shadow-sm">
+                                    Bảng tin điện tử dành riêng cho cư dân tinh hoa. <br className="hidden md:block" />
+                                    Nơi cập nhật thông tin nhanh nhất và kết nối cộng đồng văn minh.
+                                </p>
                             </motion.div>
 
-                            {/* Hotline Shortcuts & Decorative Image */}
-                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                <div className="lg:col-span-2 grid grid-cols-2 md:grid-cols-3 gap-4">
-                                    {loading ? [1, 2, 3].map(i => <Skeleton key={i} className="h-28 rounded-3xl" />) :
-                                        (portalData?.emergency_contacts || []).slice(0, 3).map((hotline, i) => (
-                                            <a
-                                                key={i}
-                                                href={`tel:${hotline.phone}`}
-                                                className="bg-white p-6 rounded-3xl border border-slate-100 shadow-brand-sm hover:shadow-brand-md transition-all group flex flex-col items-center text-center"
-                                            >
-                                                <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-primary group-hover:bg-primary/5 mb-3 transition-all">
-                                                    <PhoneCall size={20} />
+                            {/* Quick Bulletin Board */}
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.2, duration: 0.6 }}
+                                className="relative z-10 space-y-4"
+                            >
+                                <h3 className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
+                                    <Megaphone size={14} className="animate-pulse" /> Thông báo mới nhất
+                                </h3>
+                                <div className="grid gap-3">
+                                    {loading ? [1, 2].map(i => <Skeleton key={i} className="h-20 w-full rounded-2xl dark:bg-slate-800" />) :
+                                        (portalData?.announcements?.length > 0 ? portalData.announcements : [{ id: 1, title: 'Hệ thống đang cập nhật bản tin mới nhất...', created_at: new Date() }]).map((ann, i) => (
+                                            <Link key={ann.id} to={ann.slug ? `/news/${ann.slug}` : '#'} className="group flex items-center justify-between p-5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg hover:shadow-brand-xl hover:-translate-y-1 transition-all duration-300">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="h-10 w-10 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                                                        <Bell size={18} />
+                                                    </div>
+                                                    <span className="text-sm font-bold text-slate-700 dark:text-slate-200 line-clamp-1">{ann.title}</span>
                                                 </div>
-                                                <span className="text-[10px] font-black uppercase tracking-tighter text-slate-400 block mb-1">{hotline.label}</span>
-                                                <span className="text-sm font-black text-slate-800">{hotline.phone}</span>
-                                            </a>
-                                        ))}
+                                                <ChevronRight size={16} className="text-slate-300 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                                            </Link>
+                                        ))
+                                    }
                                 </div>
-                                <div className="hidden lg:block h-full min-h-[140px]">
-                                    <div className="h-full rounded-[2rem] overflow-hidden shadow-brand-lg relative group">
-                                        <img src="/images/2.png" alt="Masteri Luxury" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent"></div>
-                                    </div>
-                                </div>
-                            </div>
+                                <Link to="/news" className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-primary hover:gap-3 transition-all ml-1 mt-2">
+                                    Xem tất cả bảng tin <ArrowRight size={14} />
+                                </Link>
+                            </motion.div>
+
+                            {/* Hotline Shortcuts */}
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.4, duration: 0.6 }}
+                                className="grid grid-cols-2 md:grid-cols-4 gap-4"
+                            >
+                                {loading ? [1, 2, 3, 4].map(i => <Skeleton key={i} className="h-28 rounded-3xl dark:bg-slate-800" />) :
+                                    (portalData?.emergency_contacts || []).slice(0, 4).map((hotline, i) => (
+                                        <a
+                                            key={i}
+                                            href={`tel:${hotline.phone}`}
+                                            className="bg-white/95 dark:bg-slate-900/95 p-4 md:p-6 rounded-[1.5rem] md:rounded-[2rem] border border-slate-200 dark:border-slate-700 shadow-lg hover:shadow-brand-xl hover:-translate-y-1 transition-all group flex flex-col items-center text-center backdrop-blur-md"
+                                        >
+                                            <div className="h-8 w-8 md:h-10 md:w-10 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 group-hover:text-primary group-hover:bg-primary/5 mb-2 md:mb-3 transition-all">
+                                                <PhoneCall size={18} className="md:w-5 md:h-5" />
+                                            </div>
+                                            <span className="text-[9px] md:text-[10px] font-black uppercase tracking-tighter text-slate-400 dark:text-slate-500 block mb-0.5 md:mb-1">{hotline.label}</span>
+                                            <span className="text-xs md:text-sm font-bold text-slate-800 dark:text-slate-200">{hotline.phone}</span>
+                                        </a>
+                                    ))}
+                            </motion.div>
                         </div>
 
-                        {/* Facilities Status Sidebar */}
-                        <div className="lg:col-span-4 space-y-6">
+                        {/* RIGHT: GALLERY CAROUSEL */}
+                        <div className="lg:col-span-6">
                             <motion.div
-                                initial={{ opacity: 0, x: 20 }}
+                                initial={{ opacity: 0, x: 50 }}
                                 animate={{ opacity: 1, x: 0 }}
-                                className="bg-slate-900 rounded-[2.5rem] p-8 text-white shadow-brand-2xl relative overflow-hidden h-full flex flex-col"
+                                transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
+                                className="relative h-[500px] md:h-[600px] lg:h-[700px] rounded-[2rem] md:rounded-[2.5rem] overflow-hidden shadow-brand-2xl"
+                                onMouseEnter={() => setIsPaused(true)}
+                                onMouseLeave={() => setIsPaused(false)}
                             >
-                                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 blur-[60px] rounded-full -mr-16 -mt-16"></div>
-                                <div className="relative z-10 flex-1">
-                                    <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-                                        <div className="h-8 w-8 bg-white/10 rounded-lg flex items-center justify-center">
-                                            <ShieldCheck size={18} />
-                                        </div>
-                                        Trạng thái Tiện ích
-                                    </h2>
-                                    <div className="space-y-4">
-                                        {loading ? [1, 2, 3, 4].map(i => <Skeleton key={i} className="h-16 rounded-2xl bg-white/5" />) :
-                                            (portalData?.facilities || []).map((item) => {
-                                                const Icon = iconMap[item.icon] || Building2;
-                                                return (
-                                                    <div key={item.id} className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="h-10 w-10 bg-white/10 rounded-xl flex items-center justify-center text-white/60">
-                                                                <Icon size={18} />
-                                                            </div>
-                                                            <span className="font-bold text-sm">{item.name}</span>
-                                                        </div>
-                                                        <span className={`text-[10px] font-black uppercase px-3 py-1 rounded-full ${item.color_class === 'text-emerald-500' ? 'bg-emerald-500/10 text-emerald-400' :
-                                                            item.color_class === 'text-amber-500' ? 'bg-amber-500/10 text-amber-400' :
-                                                                'bg-red-500/10 text-red-400'
-                                                            }`}>
-                                                            {item.status}
-                                                        </span>
+                                {loading ? (
+                                    <Skeleton className="w-full h-full rounded-[2.5rem] dark:bg-slate-800" />
+                                ) : carouselImages.length > 0 ? (
+                                    <>
+                                        <AnimatePresence mode="wait">
+                                            <motion.div
+                                                key={currentSlide}
+                                                initial={{ opacity: 0, scale: 1.1 }}
+                                                animate={{ opacity: 1, scale: 1 }}
+                                                exit={{ opacity: 0, scale: 0.9 }}
+                                                transition={{ duration: 0.6, ease: "easeInOut" }}
+                                                className="absolute inset-0"
+                                            >
+                                                <ImageWithSkeleton
+                                                    src={carouselImages[currentSlide]?.image_path}
+                                                    alt={carouselImages[currentSlide]?.albumTitle || 'Gallery Image'}
+                                                    className="w-full h-full object-cover"
+                                                />
+                                                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/40 to-transparent"></div>
+                                                <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 text-white">
+                                                    <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 md:p-6 rounded-2xl">
+                                                        <h3 className="text-lg md:text-xl font-bold mb-2 line-clamp-2">
+                                                            {carouselImages[currentSlide]?.albumTitle}
+                                                        </h3>
+                                                        {carouselImages[currentSlide]?.albumDescription && (
+                                                            <p className="text-sm md:text-base text-white/90 line-clamp-2 leading-relaxed">
+                                                                {carouselImages[currentSlide]?.albumDescription}
+                                                            </p>
+                                                        )}
                                                     </div>
-                                                );
-                                            })}
+                                                </div>
+                                            </motion.div>
+                                        </AnimatePresence>
+
+                                        {/* Navigation Arrows */}
+                                        {carouselImages.length > 1 && (
+                                            <>
+                                                <button
+                                                    onClick={prevSlide}
+                                                    className="absolute left-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 md:h-12 md:w-12 bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-full flex items-center justify-center text-white transition-all hover:scale-110 border border-white/30"
+                                                    aria-label="Previous slide"
+                                                >
+                                                    <ChevronLeft size={20} className="md:w-6 md:h-6" />
+                                                </button>
+                                                <button
+                                                    onClick={nextSlide}
+                                                    className="absolute right-4 top-1/2 -translate-y-1/2 z-20 h-10 w-10 md:h-12 md:w-12 bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-full flex items-center justify-center text-white transition-all hover:scale-110 border border-white/30"
+                                                    aria-label="Next slide"
+                                                >
+                                                    <ChevronRight size={20} className="md:w-6 md:h-6" />
+                                                </button>
+                                            </>
+                                        )}
+
+                                        {/* Dot Indicators */}
+                                        {carouselImages.length > 1 && (
+                                            <div className="absolute bottom-24 md:bottom-28 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+                                                {carouselImages.map((_, index) => (
+                                                    <button
+                                                        key={index}
+                                                        onClick={() => goToSlide(index)}
+                                                        className={`h-2 w-2 rounded-full transition-all ${
+                                                            index === currentSlide
+                                                                ? 'bg-white w-8 shadow-lg'
+                                                                : 'bg-white/40 hover:bg-white/60'
+                                                        }`}
+                                                        aria-label={`Go to slide ${index + 1}`}
+                                                    />
+                                                ))}
+                                            </div>
+                                        )}
+                                    </>
+                                ) : (
+                                    <div className="w-full h-full bg-slate-900 rounded-[2.5rem] flex items-center justify-center text-white/60">
+                                        <div className="text-center">
+                                            <ImageIcon size={48} className="mx-auto mb-4 opacity-50" />
+                                            <p className="text-sm">Chưa có hình ảnh</p>
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="mt-8 relative z-10">
-                                    <button className="w-full py-4 bg-primary text-white rounded-2xl font-bold text-sm shadow-brand-lg hover:brightness-110 transition-all flex items-center justify-center gap-2">
-                                        Đặt tiện ích ngay <ArrowRight size={16} />
-                                    </button>
-                                </div>
+                                )}
                             </motion.div>
                         </div>
                     </div>
@@ -232,19 +357,31 @@ const Home = () => {
             </section>
 
             {/* COMMUNITY CORNER */}
-            <section id="community" className="py-16 bg-white border-y border-slate-100 scroll-mt-32">
+            <motion.section
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+                id="community"
+                className="py-10 md:py-16 bg-white dark:bg-slate-950 border-y border-slate-100 dark:border-slate-800 scroll-mt-32"
+            >
                 <div className="max-w-7xl mx-auto px-4">
-                    <div className="flex items-center justify-between mb-16">
-                        <div className="flex items-center gap-3">
-                            <div className="h-12 w-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
-                                <Users size={28} />
+                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-16 gap-6">
+                        <motion.div
+                            initial={{ opacity: 0, x: -20 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true }}
+                            className="flex items-center gap-3"
+                        >
+                            <div className="h-10 w-10 md:h-12 md:w-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
+                                <Users size={24} className="md:w-[28px] md:h-[28px]" />
                             </div>
                             <div>
-                                <h2 className="text-4xl font-bold">Góc Cộng Đồng</h2>
-                                <p className="text-slate-500 mt-1">Nơi lưu giữ hơi thở nhịp sống tại Masteri West Heights</p>
+                                <h2 className="text-2xl md:text-4xl font-black text-slate-900 dark:text-slate-100">Góc <span className="text-gradient">Cộng Đồng</span></h2>
+                                <p className="text-sm md:text-base text-slate-500 dark:text-slate-400 mt-1">Nơi hơi thở nhịp sống tại <span className="text-primary font-bold">Masteri West Heights</span></p>
                             </div>
-                        </div>
-                        <Link to="/news" className="btn-secondary flex items-center gap-2 group">
+                        </motion.div>
+                        <Link to="/news" className="btn-secondary flex items-center justify-center gap-2 group w-full md:w-auto">
                             Xem tất cả <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                         </Link>
                     </div>
@@ -252,239 +389,331 @@ const Home = () => {
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {loading ? [1, 2, 3].map(i => (
                             <div key={i} className="space-y-4">
-                                <Skeleton className="aspect-video rounded-3xl" />
-                                <Skeleton className="h-6 w-3/4" />
+                                <Skeleton className="aspect-video rounded-3xl dark:bg-slate-800" />
+                                <Skeleton className="h-6 w-3/4 dark:bg-slate-800" />
                             </div>
-                        )) : (news || []).map((category) => (
-                            <Link key={category.id} to={`/news/${category.latest_news?.slug}`} className="group bg-slate-50 rounded-[2.5rem] overflow-hidden shadow-brand-md hover:shadow-brand-xl transition-all border border-slate-100 flex flex-col">
-                                <div className="aspect-video relative overflow-hidden">
-                                    <ImageWithSkeleton src={category.latest_news?.featured_image} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                                    <div className="absolute top-4 left-4">
-                                        <span className="bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-black uppercase text-primary tracking-widest border border-primary/10">{category.name}</span>
+                        )) : (news || []).map((category, idx) => (
+                            <motion.div
+                                key={category.id}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: idx * 0.1 }}
+                            >
+                                <Link to={`/news/${category.latest_news?.slug}`} className="group bg-slate-50 dark:bg-slate-900 rounded-[2.5rem] overflow-hidden shadow-brand-md hover:shadow-brand-xl hover:-translate-y-2 transition-all duration-500 border border-slate-100 dark:border-slate-800 flex flex-col h-full">
+                                    <div className="aspect-video relative overflow-hidden">
+                                        <ImageWithSkeleton src={category.latest_news?.featured_image} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                                        <div className="absolute top-4 left-4">
+                                            <span className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-black uppercase text-primary tracking-widest border border-primary/10 dark:border-primary/20">{category.name}</span>
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="p-8 pb-10">
-                                    <h3 className="text-xl font-bold group-hover:text-primary transition-colors line-clamp-2 leading-tight mb-4">{category.latest_news?.title}</h3>
-                                    <p className="text-slate-500 text-sm line-clamp-2 leading-relaxed">{category.latest_news?.excerpt}</p>
-                                </div>
-                            </Link>
+                                    <div className="p-8 pb-10">
+                                        <h3 className="text-xl font-bold dark:text-slate-200 group-hover:text-primary transition-colors line-clamp-2 leading-tight mb-4">{category.latest_news?.title}</h3>
+                                        <p className="text-slate-500 dark:text-slate-400 text-sm line-clamp-2 leading-relaxed">{category.latest_news?.excerpt}</p>
+                                    </div>
+                                </Link>
+                            </motion.div>
                         ))}
                     </div>
                 </div>
-            </section>
+            </motion.section>
 
             {/* UPCOMING EVENTS */}
             {!loading && events.length > 0 && (
-                <section className="py-16 bg-slate-50">
+                <motion.section
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 1 }}
+                    className="py-10 md:py-16 bg-slate-50 dark:bg-[#020617]"
+                >
                     <div className="max-w-7xl mx-auto px-4">
-                        <div className="flex items-center justify-between mb-16">
-                            <div className="flex items-center gap-3">
-                                <div className="h-12 w-12 bg-cta/10 rounded-2xl flex items-center justify-center text-cta">
-                                    <Calendar size={28} />
+                        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-16 gap-6">
+                            <motion.div
+                                initial={{ opacity: 0, x: -20 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                className="flex items-center gap-3"
+                            >
+                                <div className="h-10 w-10 md:h-12 md:w-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
+                                    <Calendar size={24} className="md:w-[28px] md:h-[28px]" />
                                 </div>
                                 <div>
-                                    <h2 className="text-4xl font-bold">Sự Kiện Sắp Tới</h2>
-                                    <p className="text-slate-500 mt-1">Đừng bỏ lỡ những hoạt động cộng đồng thú vị</p>
+                                    <h2 className="text-2xl md:text-4xl font-bold dark:text-slate-100">Sự Kiện Sắp Tới</h2>
+                                    <p className="text-sm md:text-base text-slate-500 dark:text-slate-400 mt-1">Đừng bỏ lỡ những hoạt động cộng đồng thú vị</p>
                                 </div>
-                            </div>
-                            <Link to="/events" className="btn-secondary flex items-center gap-2 group">
+                            </motion.div>
+                            <Link to="/events" className="btn-secondary flex items-center justify-center gap-2 group w-full md:w-auto">
                                 Lịch sự kiện <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                             </Link>
                         </div>
 
                         <div className="grid md:grid-cols-3 gap-8">
-                            {events.map((event) => (
-                                <Link key={event.id} to={`/events/${event.slug}`} className="group bg-white rounded-[2.5rem] p-8 hover:bg-slate-50 border border-slate-100 shadow-brand-md transition-all">
-                                    <div className="flex gap-6 items-start">
-                                        <div className="h-20 w-16 bg-cta text-white rounded-2xl flex flex-col items-center justify-center font-bold shadow-cta-lg">
-                                            <span className="text-[10px] uppercase tracking-widest opacity-80 mb-1">{new Date(event.start_date).toLocaleString('vi-VN', { month: 'short' })}</span>
-                                            <span className="text-2xl leading-none">{new Date(event.start_date).getDate()}</span>
-                                        </div>
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3">
-                                                <MapPin size={12} className="text-cta" /> {event.location || 'Masteri West Heights Hub'}
+                            {events.map((event, idx) => (
+                                <motion.div
+                                    key={event.id}
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    whileInView={{ opacity: 1, scale: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: idx * 0.1 }}
+                                >
+                                    <Link to={`/events/${event.slug}`} className="group bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800 shadow-brand-md hover:shadow-brand-xl hover:-translate-y-2 transition-all duration-500 block h-full">
+                                        <div className="flex gap-6 items-start">
+                                            <div className="h-20 w-16 bg-gradient-to-br from-[#2563eb] to-[#06b6d4] text-white rounded-2xl flex flex-col items-center justify-center font-bold shadow-brand-lg group-hover:scale-110 transition-transform">
+                                                <span className="text-[10px] uppercase tracking-widest opacity-80 mb-1">{new Date(event.start_date).toLocaleString('vi-VN', { month: 'short' })}</span>
+                                                <span className="text-2xl leading-none">{new Date(event.start_date).getDate()}</span>
                                             </div>
-                                            <h4 className="text-xl font-bold text-slate-800 line-clamp-2 leading-tight group-hover:text-cta transition-colors">
-                                                {event.title}
-                                            </h4>
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3">
+                                                    <MapPin size={12} className="text-primary" /> {event.location || 'Masteri West Heights Hub'}
+                                                </div>
+                                                <h4 className="text-xl font-bold text-slate-800 dark:text-slate-200 line-clamp-2 leading-tight group-hover:text-primary transition-colors">
+                                                    {event.title}
+                                                </h4>
+                                            </div>
                                         </div>
-                                    </div>
-                                </Link>
+                                    </Link>
+                                </motion.div>
                             ))}
                         </div>
                     </div>
-                </section>
+                </motion.section>
             )}
 
             {/* GALLERY */}
-            <section className="py-16">
-                <div className="max-w-7xl mx-auto px-4">
-                    <div className="flex items-center justify-between mb-16">
-                        <div>
-                            <h2 className="text-4xl font-bold mb-2">Khoảnh Khắc {portalData?.settings?.site_name || 'Masteri West Heights'}</h2>
-                            <p className="text-slate-500">Người {portalData?.settings?.site_name || 'Masteri West Heights'} - Cuộc sống trọn vẹn trong từng khung hình</p>
-                        </div>
-                        <Link to="/gallery" className="btn-primary">Khám phá bộ sưu tập</Link>
+            <motion.section
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="py-10 md:py-16 relative"
+            >
+                {/* Background Decoration */}
+                <div className="absolute top-1/2 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[150px] translate-x-1/3 animate-float-delayed"></div>
+
+                <div className="max-w-7xl mx-auto px-4 relative z-10">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-16 gap-6">
+                        <motion.div
+                            initial={{ opacity: 0, x: -20 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true }}
+                        >
+                            <h2 className="text-2xl md:text-4xl font-black mb-2 dark:text-slate-100">Khoảnh Khắc <span className="text-gradient">{portalData?.settings?.site_name?.split(' ')[0] || 'Masteri'}</span></h2>
+                            <p className="text-sm md:text-base text-slate-500 dark:text-slate-400">Cuộc sống trọn vẹn trong từng khung hình</p>
+                        </motion.div>
+                        <Link to="/gallery" className="btn-primary w-full md:w-auto text-center block">Khám phá bộ sưu tập</Link>
                     </div>
 
-                    <div className="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {loading ? [1, 2, 3].map(i => (
-                            <div key={i} className="break-inside-avoid space-y-4">
-                                <Skeleton className="w-full h-64 rounded-3xl" />
-                                <Skeleton className="h-6 w-3/4 rounded-lg" />
+                            <div key={i} className="space-y-4">
+                                <Skeleton className="w-full h-64 rounded-3xl dark:bg-slate-800" />
+                                <Skeleton className="h-6 w-3/4 rounded-lg dark:bg-slate-800" />
                             </div>
-                        )) : galleries.map((gal) => (
-                            <Link
+                        )) : galleries.map((gal, idx) => (
+                            <motion.div
                                 key={gal.id}
-                                to={`/gallery/${gal.id}`}
-                                className="group break-inside-avoid flex flex-col bg-white rounded-[2rem] border border-slate-100 shadow-brand-md hover:shadow-brand-xl transition-all duration-500 overflow-hidden"
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: idx * 0.1 }}
                             >
-                                <div className="relative overflow-hidden bg-slate-50">
-                                    <ImageWithSkeleton
-                                        src={gal.images?.[0]?.image_path}
-                                        alt={gal.title}
-                                        className="w-full h-auto object-cover group-hover:scale-110 transition-transform duration-1000"
-                                    />
-                                    <div className="absolute top-4 right-4 z-10">
-                                        <div className="bg-white/80 backdrop-blur-md px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest text-primary shadow-sm border border-white/50 flex items-center gap-1.5">
-                                            <ImageIcon size={12} /> {gal.images?.length || 0}
+                                <Link
+                                    to={`/gallery/${gal.id}`}
+                                    className="group flex flex-col bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-brand-md hover:shadow-brand-xl hover:-translate-y-2 transition-all duration-500 overflow-hidden h-full"
+                                >
+                                    <div className="relative aspect-square overflow-hidden bg-slate-50 dark:bg-slate-800">
+                                        <ImageWithSkeleton
+                                            src={gal.images?.[0]?.image_path}
+                                            alt={gal.title}
+                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
+                                        />
+                                        <div className="absolute top-4 right-4 z-10">
+                                            <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest text-primary shadow-sm border border-white/50 dark:border-slate-700 flex items-center gap-1.5">
+                                                <ImageIcon size={12} /> {gal.images?.length || 0}
+                                            </div>
                                         </div>
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                                     </div>
-                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                                </div>
-                                <div className="p-6">
-                                    <div className="flex items-center gap-2 text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-3">
-                                        <Calendar size={12} className="text-primary" />
-                                        {new Date(gal.created_at).toLocaleDateString('vi-VN')}
+                                    <div className="p-6">
+                                        <div className="flex items-center gap-2 text-slate-400 dark:text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-3">
+                                            <Calendar size={12} className="text-primary" />
+                                            {new Date(gal.created_at).toLocaleDateString('vi-VN')}
+                                        </div>
+                                        <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200 mb-2 group-hover:text-primary transition-colors leading-tight">
+                                            {gal.title}
+                                        </h3>
+                                        <p className="text-slate-500 dark:text-slate-400 text-xs line-clamp-2 leading-relaxed opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-500">
+                                            {gal.description || 'Kỷ niệm đáng nhớ cùng cộng đồng Masteri West Heights.'}
+                                        </p>
                                     </div>
-                                    <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-primary transition-colors leading-tight">
-                                        {gal.title}
-                                    </h3>
-                                    <p className="text-slate-500 text-xs line-clamp-2 leading-relaxed opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-500">
-                                        {gal.description || 'Kỷ niệm đáng nhớ cùng cộng đồng Masteri West Heights.'}
-                                    </p>
-                                </div>
-                            </Link>
+                                </Link>
+                            </motion.div>
                         ))}
                     </div>
                 </div>
-            </section>
+            </motion.section>
 
             {/* HANDBOOK */}
-            <section id="handbook" className="py-16 bg-white scroll-mt-32">
+            <motion.section
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                id="handbook"
+                className="py-10 md:py-16 bg-white dark:bg-slate-950 scroll-mt-32"
+            >
                 <div className="max-w-7xl mx-auto px-4">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-16 gap-6">
                         <div className="max-w-2xl">
                             <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 text-primary rounded-full text-[10px] font-black uppercase tracking-widest mb-4">
                                 <FileText size={12} /> Tra cứu nhanh
                             </div>
-                            <h2 className="text-4xl md:text-5xl font-black text-slate-900 mb-4">Sổ tay cư dân số</h2>
-                            <p className="text-slate-500 text-lg">Mọi quy trình, biểu phí và thông tin pháp lý thu nhỏ trong tầm tay bạn.</p>
+                            <h2 className="text-2xl md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-slate-100 mb-2 md:mb-4">Sổ tay <span className="text-gradient">cư dân số</span></h2>
+                            <p className="text-sm md:text-lg text-slate-500 dark:text-slate-400">Mọi quy trình, biểu phí và thông tin pháp lý thu nhỏ trong tầm tay bạn.</p>
                         </div>
-                        <Link to="/handbook" className="btn-secondary whitespace-nowrap">Xem tất cả tài liệu</Link>
+                        <Link to="/handbook" className="btn-secondary whitespace-nowrap w-full md:w-auto text-center block">Xem tất cả tài liệu</Link>
                     </div>
 
                     <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {loading ? [1, 2, 3, 4].map(i => <Skeleton key={i} className="h-72 rounded-[2.5rem]" />) :
+                        {loading ? [1, 2, 3, 4].map(i => <Skeleton key={i} className="h-72 rounded-[2.5rem] dark:bg-slate-800" />) :
                             (portalData?.handbooks || []).map((item, i) => {
                                 const Icon = iconMap[item.icon] || FileText;
                                 const colors = [
-                                    'bg-blue-50 text-blue-600',
-                                    'bg-emerald-50 text-emerald-600',
-                                    'bg-amber-50 text-amber-600',
-                                    'bg-rose-50 text-rose-600'
+                                    'bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400',
+                                    'bg-cyan-50 dark:bg-cyan-900/40 text-cyan-600 dark:text-cyan-400',
+                                    'bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400',
+                                    'bg-rose-50 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400'
                                 ];
                                 const colorClass = colors[i % colors.length];
 
                                 return (
-                                    <Link
+                                    <motion.div
                                         key={i}
-                                        to={item.external_link || '#'}
-                                        className="group p-8 rounded-[2.5rem] bg-white border border-slate-100 shadow-brand-sm hover:shadow-brand-xl hover:-translate-y-2 transition-all duration-500"
+                                        initial={{ opacity: 0, scale: 0.9 }}
+                                        whileInView={{ opacity: 1, scale: 1 }}
+                                        viewport={{ once: true }}
+                                        transition={{ delay: i * 0.1 }}
                                     >
-                                        <div className={`h-16 w-16 ${colorClass} rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform`}>
-                                            <Icon size={32} />
-                                        </div>
-                                        <h3 className="text-xl font-bold text-slate-800 mb-4 group-hover:text-primary transition-colors">{item.title}</h3>
-                                        <p className="text-sm text-slate-500 leading-relaxed mb-8 line-clamp-3">{item.description}</p>
-                                        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-primary">
-                                            Chi tiết <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                                        </div>
-                                    </Link>
+                                        {item.external_link && (item.external_link.startsWith('http') || item.external_link.startsWith('www')) ? (
+                                            <a
+                                                href={item.external_link}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="group p-8 rounded-[2.5rem] bg-white dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 shadow-brand-sm hover:shadow-brand-xl hover:-translate-y-2 transition-all duration-500 backdrop-blur-sm block h-full text-left"
+                                            >
+                                                <div className={`h-16 w-16 ${colorClass} rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform`}>
+                                                    <Icon size={32} />
+                                                </div>
+                                                <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200 mb-4 group-hover:text-primary transition-colors">{item.title}</h3>
+                                                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-8 line-clamp-3">{item.description}</p>
+                                                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-primary">
+                                                    Chi tiết <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                                                </div>
+                                            </a>
+                                        ) : (
+                                            <Link
+                                                to={item.external_link || '#'}
+                                                className="group p-8 rounded-[2.5rem] bg-white dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 shadow-brand-sm hover:shadow-brand-xl hover:-translate-y-2 transition-all duration-500 backdrop-blur-sm block h-full text-left"
+                                            >
+                                                <div className={`h-16 w-16 ${colorClass} rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform`}>
+                                                    <Icon size={32} />
+                                                </div>
+                                                <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200 mb-4 group-hover:text-primary transition-colors">{item.title}</h3>
+                                                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-8 line-clamp-3">{item.description}</p>
+                                                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-primary">
+                                                    Chi tiết <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                                                </div>
+                                            </Link>
+                                        )}
+                                    </motion.div>
                                 );
                             })}
                     </div>
                 </div>
-            </section>
+            </motion.section>
 
             {/* FEEDBACK SECTION */}
-            <section id="contact" className="py-16 bg-slate-50 scroll-mt-32">
+            <motion.section
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                id="contact"
+                className="py-10 md:py-16 bg-slate-50 dark:bg-[#020617] scroll-mt-32"
+            >
                 <div className="max-w-7xl mx-auto px-4">
-                    <div className="bg-white rounded-[3rem] p-8 md:p-16 shadow-brand-2xl border border-slate-100 grid lg:grid-cols-2 gap-16 items-center">
-                        <div>
+                    <div className="bg-white dark:bg-slate-900 rounded-[3rem] p-8 md:p-16 shadow-brand-2xl border border-slate-100 dark:border-slate-800 grid lg:grid-cols-2 gap-16 items-center">
+                        <motion.div
+                            initial={{ opacity: 0, x: -20 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true }}
+                        >
                             <div className="h-16 w-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mb-8">
                                 <LifeBuoy size={32} />
                             </div>
-                            <h2 className="text-4xl font-black text-slate-900 mb-6">Chúng tôi luôn lắng nghe cư dân</h2>
-                            <p className="text-slate-500 text-lg leading-relaxed mb-8">
-                                Phản hồi của bạn giúp chúng tôi cải thiện chất lượng dịch vụ và không gian sống tại {portalData?.settings?.site_name || 'Masteri West Heights'}.
+                            <h2 className="text-2xl md:text-4xl font-black text-slate-900 dark:text-slate-100 mb-4 md:mb-6 drop-shadow-sm">Chúng tôi luôn lắng nghe cư dân</h2>
+                            <p className="text-slate-500 dark:text-slate-400 text-base md:text-lg leading-relaxed mb-6 md:mb-8">
+                                Phản hồi của bạn giúp chúng tôi cải thiện chất lượng dịch vụ và không gian sống tại <span className="text-primary font-bold">{portalData?.settings?.site_name || 'Masteri West Heights'}</span>.
                             </p>
                             <div className="space-y-4">
-                                <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50">
-                                    <div className="h-10 w-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-primary">
+                                <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800">
+                                    <div className="h-10 w-10 bg-white dark:bg-slate-700 rounded-xl shadow-sm flex items-center justify-center text-primary">
                                         <Clock size={20} />
                                     </div>
-                                    <span className="font-bold text-slate-700 text-sm">Xử lý phản hồi trong 24h</span>
+                                    <span className="font-bold text-slate-700 dark:text-slate-300 text-sm">Xử lý phản hồi trong 24h</span>
                                 </div>
-                                <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50">
-                                    <div className="h-10 w-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-primary">
+                                <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800">
+                                    <div className="h-10 w-10 bg-white dark:bg-slate-700 rounded-xl shadow-sm flex items-center justify-center text-primary">
                                         <PhoneCall size={20} />
                                     </div>
-                                    <span className="font-bold text-slate-700 text-sm">Hotline CSKH: 1900 8888</span>
+                                    <span className="font-bold text-slate-700 dark:text-slate-300 text-sm">Hotline CSKH: 1900 8888</span>
                                 </div>
                             </div>
-                        </div>
+                        </motion.div>
 
-                        <div className="bg-slate-50 p-8 md:p-12 rounded-[2.5rem] border border-slate-100">
-                            <form onSubmit={handleFeedbackSubmit} className="space-y-6">
+                        <motion.div
+                            initial={{ opacity: 0, x: 20 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true }}
+                            className="bg-slate-50 dark:bg-slate-950 p-8 md:p-12 rounded-[2.5rem] border border-slate-100 dark:border-slate-800"
+                        >
+                            <form onSubmit={handleFeedbackSubmit} className="space-y-4 md:space-y-6">
                                 <div className="grid md:grid-cols-2 gap-4">
                                     <div className="space-y-2">
-                                        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Họ tên</label>
+                                        <label className="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 ml-1">Họ tên</label>
                                         <input
                                             required
                                             type="text"
                                             value={feedbackForm.name}
                                             onChange={e => setFeedbackForm({ ...feedbackForm, name: e.target.value })}
-                                            className="w-full p-4 md:p-5 bg-white border border-slate-200 rounded-2xl focus:ring-2 ring-primary outline-none transition-all"
+                                            className="w-full p-3 md:p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-2 ring-primary outline-none transition-all dark:text-slate-100"
                                             placeholder="Tên của bạn"
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Số căn hộ</label>
+                                        <label className="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 ml-1">Số căn hộ</label>
                                         <input
                                             required
                                             type="text"
                                             value={feedbackForm.apartment_number}
                                             onChange={e => setFeedbackForm({ ...feedbackForm, apartment_number: e.target.value })}
-                                            className="w-full p-4 md:p-5 bg-white border border-slate-200 rounded-2xl focus:ring-2 ring-primary outline-none transition-all"
+                                            className="w-full p-3 md:p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-2 ring-primary outline-none transition-all dark:text-slate-100"
                                             placeholder="VD: A1-2005"
                                         />
                                     </div>
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Nội dung góp ý</label>
+                                    <label className="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 ml-1">Nội dung góp ý</label>
                                     <textarea
                                         required
                                         rows={4}
                                         value={feedbackForm.content}
                                         onChange={e => setFeedbackForm({ ...feedbackForm, content: e.target.value })}
-                                        className="w-full p-4 md:p-5 bg-white border border-slate-200 rounded-2xl focus:ring-2 ring-primary outline-none transition-all resize-none"
+                                        className="w-full p-3 md:p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-2 ring-primary outline-none transition-all resize-none dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600"
                                         placeholder="Bạn muốn phản ánh điều gì?..."
                                     />
                                 </div>
                                 <button
                                     disabled={submitting}
-                                    className="w-full bg-slate-900 text-white py-5 rounded-2xl text-lg font-bold shadow-brand-lg hover:bg-slate-800 transition-all flex items-center justify-center gap-2"
+                                    className="w-full bg-linear-to-br from-[#2563eb] to-[#06b6d4] text-white py-4 md:py-5 rounded-2xl text-base md:text-lg font-bold shadow-brand-lg hover:opacity-90 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 border-none cursor-pointer"
                                 >
                                     {submitting ? <Loader2 className="animate-spin" /> : 'Gửi phản hồi ngay'}
                                 </button>
@@ -494,7 +723,7 @@ const Home = () => {
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0 }}
-                                            className={`p-4 rounded-2xl text-center font-bold text-sm ${feedbackMessage.type === 'success' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'
+                                            className={`p-4 rounded-2xl text-center font-bold text-sm ${feedbackMessage.type === 'success' ? 'bg-blue-100 text-blue-600' : 'bg-red-100 text-red-600'
                                                 }`}
                                         >
                                             {feedbackMessage.text}
@@ -502,10 +731,10 @@ const Home = () => {
                                     )}
                                 </AnimatePresence>
                             </form>
-                        </div>
+                        </motion.div>
                     </div>
                 </div>
-            </section>
+            </motion.section>
         </PublicLayout>
     );
 };
