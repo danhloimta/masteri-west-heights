@@ -87,7 +87,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/galleries/detail/{gallery}', [GalleryController::class, 'show']);
         Route::delete('/galleries/images/{image}', [GalleryController::class, 'deleteImage']);
 
-        Route::apiResource('categories', NewsCategoryController::class);
+        // Categories: only store, update, destroy require auth (index is public)
+        Route::apiResource('categories', NewsCategoryController::class)->except(['index']);
         Route::apiResource('announcements', AnnouncementController::class);
         Route::apiResource('facilities', FacilityController::class);
         Route::apiResource('emergency-contacts', EmergencyContactController::class);

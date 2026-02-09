@@ -1,0 +1,42 @@
+[
+    {
+      "category_id": 1,
+      "title": "Thông báo về buổi tọa đàm giữa Ban Quản Trị và cư dân",
+      "slug": "thong-bao-toa-dam-bqt-va-cu-dan",
+      "excerpt": "Ban Quản Trị đã tổ chức buổi tọa đàm thay thế cho hội nghị nhà chung cư thường niên 2025 nhằm lắng nghe và giải đáp ý kiến cư dân.",
+      "content": "Do điều kiện thực tế chưa cho phép tổ chức thành công Hội nghị nhà chung cư thường niên 2025, Ban Quản Trị đã chủ động tổ chức buổi tọa đàm trực tiếp với cư dân. Tại buổi tọa đàm, BQT và Ban Quản Lý đã báo cáo tình hình vận hành, các công việc đã triển khai, đồng thời tiếp nhận và giải đáp các ý kiến, kiến nghị của cư dân.",
+      "featured_image": "/images/posts/toa-dam-bqt.jpg",
+      "status": "published",
+      "published_at": "2026-01-11 20:00:00"
+    },
+    {
+      "category_id": 2,
+      "title": "Báo cáo hoạt động của Ban Quản Trị năm 2025",
+      "slug": "bao-cao-hoat-dong-ban-quan-tri-2025",
+      "excerpt": "Tổng hợp các hoạt động nổi bật của Ban Quản Trị từ khi thành lập đến cuối năm 2025.",
+      "content": "Kể từ khi được thành lập vào ngày 10/05/2025, Ban Quản Trị đã tập trung triển khai nhiều nội dung quan trọng như làm việc với chủ đầu tư, giám sát công tác vận hành, bảo trì hạ tầng chung cư, cũng như tăng cường trao đổi thông tin với cư dân. Báo cáo này nhằm minh bạch hóa các hoạt động và định hướng trong thời gian tới.",
+      "featured_image": "/images/posts/bao-cao-2025.jpg",
+      "status": "published",
+      "published_at": "2026-01-12 09:00:00"
+    },
+    {
+      "category_id": 3,
+      "title": "Tổ chức hoạt động Pickleball giao lưu cư dân",
+      "slug": "hoat-dong-pickleball-giao-luu-cu-dan",
+      "excerpt": "Hoạt động Pickleball được tổ chức nhằm tăng cường giao lưu, rèn luyện sức khỏe cho cư dân.",
+      "content": "Ban Quản Trị phối hợp tổ chức hoạt động Pickleball với sự tham gia của nhiều cặp đôi cư dân. Đây là hoạt động thể thao mang tính kết nối, góp phần xây dựng cộng đồng cư dân văn minh, khỏe mạnh và gắn kết hơn.",
+      "featured_image": "/images/posts/pickleball.jpg",
+      "status": "published",
+      "published_at": "2026-02-02 17:00:00"
+    },
+    {
+      "category_id": 4,
+      "title": "Nâng cấp và tối ưu kênh truyền thông nội bộ",
+      "slug": "nang-cap-kenh-truyen-thong-noi-bo",
+      "excerpt": "Đề xuất cải thiện kênh truyền thông nhằm tránh thất lạc thông báo và tài liệu quan trọng.",
+      "content": "Qua quá trình vận hành, Ban Quản Trị nhận thấy việc sử dụng Zalo làm kênh thông báo còn tồn tại hạn chế như tin nhắn bị trôi, khó tra cứu lại thông tin cũ. BQT đang nghiên cứu và triển khai các giải pháp truyền thông mới nhằm đảm bảo thông tin được lưu trữ, tra cứu và tiếp cận thuận tiện hơn cho cư dân.",
+      "featured_image": "/images/posts/truyen-thong-noi-bo.jpg",
+      "status": "published",
+      "published_at": "2026-01-10 22:30:00"
+    }
+  ]

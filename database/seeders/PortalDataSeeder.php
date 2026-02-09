@@ -29,9 +29,24 @@ class PortalDataSeeder extends Seeder
 
         // Emergency Hotlines
         $hotlines = [
-            ['label' => 'An ninh / Bảo vệ', 'phone' => '024.1234.5678', 'color_class' => 'bg-red-50 text-red-600', 'sub_label' => 'Hỗ trợ 24/7'],
-            ['label' => 'Kỹ thuật tòa nhà', 'phone' => '024.8888.9999', 'color_class' => 'bg-blue-50 text-blue-600', 'sub_label' => 'Báo cáo sự cố'],
-            ['label' => 'Lễ tân Tòa A', 'phone' => '024.3333.4444', 'color_class' => 'bg-emerald-50 text-emerald-600', 'sub_label' => 'Thủ tục cư dân'],
+            [
+                'label' => 'An ninh / Bảo vệ',
+                'phone' => '037 991 0808',
+                'color_class' => 'bg-red-50 text-red-600',
+                'sub_label' => 'Hỗ trợ 24/7',
+            ],
+            [
+                'label' => 'Kỹ thuật tòa nhà',
+                'phone' => '037 991 1818',
+                'color_class' => 'bg-blue-50 text-blue-600',
+                'sub_label' => 'Bảo hành, bảo trì, kỹ thuật',
+            ],
+            [
+                'label' => 'Lễ tân / CSKH',
+                'phone' => '083 479 8159',
+                'color_class' => 'bg-emerald-50 text-emerald-600',
+                'sub_label' => 'Lễ tân, thủ tục cư dân, CSKH',
+            ],
         ];
 
         foreach ($hotlines as $index => $hotline) {
@@ -42,7 +57,7 @@ class PortalDataSeeder extends Seeder
         $handbooks = [
             ['title' => 'Thủ tục Cư dân', 'description' => 'Đăng ký tạm trú, cấp thẻ cư dân, đăng ký chuyển đồ.', 'icon' => 'FileText'],
             ['title' => 'Biểu phí & Dịch vụ', 'description' => 'Phí quản lý, phí gửi xe, biểu giá điện nước.', 'icon' => 'Building2'],
-            ['title' => 'Nội quy Masteri West Heights', 'description' => 'Quy định nuôi thú cưng, thi công nội thất, an ninh.', 'icon' => 'ShieldCheck'],
+            ['title' => 'Nội quy Nhà chung cư', 'description' => 'Quy định nuôi thú cưng, thi công nội thất, an ninh.', 'icon' => 'ShieldCheck'],
             ['title' => 'Liên hệ khẩn cấp', 'description' => 'Danh sách hotline quan trọng cho mọi tình huống.', 'icon' => 'PhoneCall'],
         ];
 

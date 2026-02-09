@@ -22,7 +22,7 @@ const ImageWithSkeleton = ({ src, alt, className, containerClassName, fallback }
                     "transition-opacity duration-700",
                     loaded ? "opacity-100" : "opacity-0",
                     className,
-                    (error || !src) && "grayscale-[0.2] opacity-60"
+                    (error || !src) && "grayscale-[0.2]"
                 )}
                 onLoad={() => setLoaded(true)}
                 onError={() => {
