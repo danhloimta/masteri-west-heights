@@ -180,7 +180,7 @@ const Home = () => {
                 }}
             >
                 {/* Background Overlay for better text readability */}
-                <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/60 to-white/75 dark:from-slate-900/85 dark:via-slate-900/75 dark:to-slate-900/85 backdrop-blur-sm"></div>
+                <div className="absolute inset-0 bg-black/5 md:bg-black/5 dark:bg-black/5"></div>
 
                 {/* Background Decorations */}
                 <div className="absolute top-0 left-1/4 w-[300px] h-[300px] md:w-[500px] md:h-[500px] bg-primary/5 rounded-full blur-[80px] md:blur-[120px] -translate-y-1/2 animate-float"></div>

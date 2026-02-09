@@ -32,10 +32,10 @@ const PublicLayout = ({ children }) => {
         }
 
         const activeClass = isActive
-            ? "text-primary font-bold border-b-2 border-primary pb-1"
+            ? "text-primary font-bold border-primary"
             : "";
 
-        const baseClass = `hover:text-primary transition-colors cursor-pointer ${activeClass}`;
+        const baseClass = `hover:text-primary transition-colors cursor-pointer border-b-2 border-transparent pb-1 ${activeClass}`;
 
         if (isHome && anchor) {
             return (
