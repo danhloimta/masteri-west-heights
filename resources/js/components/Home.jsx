@@ -59,6 +59,9 @@ const Home = () => {
     const [currentSlide, setCurrentSlide] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
 
+    // Community slider state (Góc Cộng Đồng)
+    const [communitySlide, setCommunitySlide] = useState(0);
+
     useEffect(() => {
         fetchData();
     }, []);
@@ -124,17 +127,29 @@ const Home = () => {
         return shuffleArray(processedImages);
     };
 
+    const communityTotal = Math.min((news || []).length, 10);
+
+    const nextCommunitySlide = () => {
+        if (!communityTotal) return;
+        setCommunitySlide((prev) => (prev + 1) % communityTotal);
+    };
+
+    const prevCommunitySlide = () => {
+        if (!communityTotal) return;
+        setCommunitySlide((prev) => (prev - 1 + communityTotal) % communityTotal);
+    };
+
     const fetchData = async () => {
         try {
             const [newsRes, eventsRes, galleriesRes, portalRes] = await Promise.all([
-                api.get('/v1/categories', { params: { with_news: 1 } }),
+                api.get('/v1/news', { params: { per_page: 10 } }),
                 api.get('/v1/events', { params: { per_page: 3 } }),
                 api.get('/v1/galleries', { params: { per_page: 20 } }),
                 api.get('/v1/portal')
             ]);
 
-            const categorizedNews = (newsRes.data.data || []).filter(cat => cat.latest_news);
-            setNews(categorizedNews);
+            const newsItems = newsRes.data.data || [];
+            setNews(newsItems);
             setEvents(eventsRes.data.data || []);
 
             const galleriesData = galleriesRes.data.data || [];
@@ -390,34 +405,102 @@ const Home = () => {
                         </Link>
                     </div>
 
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {loading ? [1, 2, 3].map(i => (
-                            <div key={i} className="space-y-4">
-                                <Skeleton className="aspect-video rounded-3xl dark:bg-slate-800" />
-                                <Skeleton className="h-6 w-3/4 dark:bg-slate-800" />
+                    <div className="relative">
+                        {loading ? (
+                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {[1, 2, 3].map(i => (
+                                    <div key={i} className="space-y-4">
+                                        <Skeleton className="aspect-video rounded-3xl dark:bg-slate-800" />
+                                        <Skeleton className="h-6 w-3/4 dark:bg-slate-800" />
+                                    </div>
+                                ))}
                             </div>
-                        )) : (news || []).map((category, idx) => (
-                            <motion.div
-                                key={category.id}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: idx * 0.1 }}
-                            >
-                                <Link to={`/news/${category.latest_news?.slug}`} className="group bg-slate-50 dark:bg-slate-900 rounded-[2.5rem] overflow-hidden shadow-brand-md hover:shadow-brand-xl hover:-translate-y-2 transition-all duration-500 border border-slate-100 dark:border-slate-800 flex flex-col h-full">
-                                    <div className="aspect-video relative overflow-hidden">
-                                        <ImageWithSkeleton src={category.latest_news?.featured_image} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                                        <div className="absolute top-4 left-4">
-                                            <span className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-black uppercase text-primary tracking-widest border border-primary/10 dark:border-primary/20">{category.name}</span>
+                        ) : communityTotal > 0 ? (
+                            <>
+                                <AnimatePresence mode="wait">
+                                    <motion.div
+                                        key={(news || [])[communitySlide]?.id ?? communitySlide}
+                                        initial={{ opacity: 0, x: 40 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: -40 }}
+                                        transition={{ duration: 0.5, ease: "easeInOut" }}
+                                    >
+                                        {(() => {
+                                            const items = (news || []).slice(0, 10);
+                                            const item = items[communitySlide];
+                                            if (!item) return null;
+                                            return (
+                                                <Link
+                                                    to={`/news/${item.slug}`}
+                                                    className="group bg-slate-50 dark:bg-slate-900 rounded-[2.5rem] overflow-hidden shadow-brand-md hover:shadow-brand-xl hover:-translate-y-2 transition-all duration-500 border border-slate-100 dark:border-slate-800 flex flex-col md:flex-row gap-0 md:gap-6"
+                                                >
+                                                    <div className="md:w-1/2 aspect-video md:aspect-auto relative overflow-hidden">
+                                                        <ImageWithSkeleton
+                                                            src={item.featured_image}
+                                                            alt={item.title}
+                                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                                        />
+                                                        {item.category?.name && (
+                                                            <div className="absolute top-4 left-4">
+                                                                <span className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-black uppercase text-primary tracking-widest border border-primary/10 dark:border-primary/20">
+                                                                    {item.category.name}
+                                                                </span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex-1 p-8 pb-10 flex flex-col justify-center">
+                                                        <h3 className="text-xl md:text-2xl font-bold dark:text-slate-200 group-hover:text-primary transition-colors line-clamp-2 leading-tight mb-3">
+                                                            {item.title}
+                                                        </h3>
+                                                        <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base line-clamp-3 leading-relaxed">
+                                                            {item.excerpt}
+                                                        </p>
+                                                    </div>
+                                                </Link>
+                                            );
+                                        })()}
+                                    </motion.div>
+                                </AnimatePresence>
+
+                                {communityTotal > 1 && (
+                                    <>
+                                        <button
+                                            onClick={prevCommunitySlide}
+                                            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-md transition-all"
+                                            aria-label="Previous community slide"
+                                        >
+                                            <ChevronLeft size={20} />
+                                        </button>
+                                        <button
+                                            onClick={nextCommunitySlide}
+                                            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-md transition-all"
+                                            aria-label="Next community slide"
+                                        >
+                                            <ChevronRight size={20} />
+                                        </button>
+
+                                        <div className="mt-6 flex justify-center gap-2">
+                                            {Array.from({ length: communityTotal }).map((_, index) => (
+                                                <button
+                                                    key={index}
+                                                    onClick={() => setCommunitySlide(index)}
+                                                    className={`h-2 w-2 rounded-full transition-all ${
+                                                        index === communitySlide
+                                                            ? 'bg-primary w-6'
+                                                            : 'bg-slate-300 dark:bg-slate-600 hover:bg-primary/70'
+                                                    }`}
+                                                    aria-label={`Go to community slide ${index + 1}`}
+                                                />
+                                            ))}
                                         </div>
-                                    </div>
-                                    <div className="p-8 pb-10">
-                                        <h3 className="text-xl font-bold dark:text-slate-200 group-hover:text-primary transition-colors line-clamp-2 leading-tight mb-4">{category.latest_news?.title}</h3>
-                                        <p className="text-slate-500 dark:text-slate-400 text-sm line-clamp-2 leading-relaxed">{category.latest_news?.excerpt}</p>
-                                    </div>
-                                </Link>
-                            </motion.div>
-                        ))}
+                                    </>
+                                )}
+                            </>
+                        ) : (
+                            <p className="text-sm text-slate-500 dark:text-slate-400">
+                                Hiện chưa có bài viết cộng đồng nào.
+                            </p>
+                        )}
                     </div>
                 </div>
             </motion.section>

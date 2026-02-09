@@ -35,4 +35,20 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Bot Integration
+    |--------------------------------------------------------------------------
+    |
+    | Configuration for internal bot integrations (eg. auto-CRUD news).
+    | Make sure to set BOT_API_KEY (and optionally BOT_USER_ID) in your .env.
+    |
+    */
+
+    'bot' => [
+        'api_key' => env('BOT_API_KEY'),
+        // Optional: ID of the user that bot-created news should be attributed to.
+        'user_id' => env('BOT_USER_ID'),
+    ],
+
 ];

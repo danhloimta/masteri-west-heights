@@ -39,9 +39,9 @@ const AdminLayout = ({ children }) => {
             <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} bg-slate-900 text-white transition-all duration-300 flex flex-col fixed inset-y-0 z-50`}>
                 <div className="p-6 flex items-center justify-between">
                     {sidebarOpen && (
-                        <span className="text-xl font-bold text-primary truncate pr-2">
+                        <a href="/" className="text-xl font-bold text-primary truncate pr-2">
                             {settings?.site_name?.split(' ')[0] || 'Masteri West Heights'} Admin
-                        </span>
+                        </a>
                     )}
                     <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-1 hover:bg-slate-800 rounded flex-shrink-0">
                         {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
@@ -81,7 +81,7 @@ const AdminLayout = ({ children }) => {
             <main className={`flex-1 ${sidebarOpen ? 'ml-64' : 'ml-20'} transition-all duration-300`}>
                 {/* Header */}
                 <header className="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-8 sticky top-0 z-40">
-                    <h2 className="text-xl font-semibold capitalize truncate pr-4">
+                    <h2 className="text-xl font-semibold capitalize truncate pr-4 hover:text-primary cursor-pointer" onClick={() => navigate('/admin')}>
                         {navigation.find(n => n.href === location.pathname)?.name || 'Admin'}
                     </h2>
 

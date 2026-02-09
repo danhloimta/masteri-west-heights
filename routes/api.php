@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\NewsController;
+use App\Http\Controllers\Api\BotNewsController;
 use App\Http\Controllers\Api\NewsCategoryController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\GalleryController;
@@ -58,6 +59,16 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 // Resources V1
 Route::prefix('v1')->group(function () {
+    // Bot routes (header-key protected, no Sanctum auth)
+    Route::prefix('bot')
+        ->middleware('bot.api')
+        ->group(function () {
+            Route::get('/news', [BotNewsController::class, 'index']);
+            Route::post('/news', [BotNewsController::class, 'store']);
+            Route::match(['put', 'patch'], '/news/{news}', [BotNewsController::class, 'update']);
+            Route::delete('/news/{news}', [BotNewsController::class, 'destroy']);
+        });
+
     // Public routes
     Route::get('/news', [NewsController::class, 'index']);
     Route::get('/news/{slug}', [NewsController::class, 'show']);
